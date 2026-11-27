@@ -80,3 +80,48 @@ fn clipping_rect_intersect_rect() {
         ClippingRect::Zero
     );
 }
+
+#[test]
+fn texture_update_rejects_short_pixel_data() {
+    use sdl2::pixels::PixelFormatEnum;
+    use sdl2::render::UpdateTextureError;
+    use sdl2::surface::Surface;
+
+    let canvas = Surface::new(4, 4, PixelFormatEnum::RGBA8888)
+        .unwrap()
+        .into_canvas()
+        .unwrap();
+    let texture_creator = canvas.texture_creator();
+    let mut texture = texture_creator
+        .create_texture_static(PixelFormatEnum::RGBA8888, 4, 4)
+        .unwrap();
+
+    // one pixel for the whole texture (#814)
+    assert!(matches!(
+        texture.update(None, &[1, 2, 3, 4], 4 * 4),
+        Err(UpdateTextureError::PixelDataTooShort {
+            length: 4,
+            min_length: 64
+        })
+    ));
+    // pitch shorter than a row
+    assert!(matches!(
+        texture.update(None, &[0; 64], 4),
+        Err(UpdateTextureError::PitchTooSmall {
+            pitch: 4,
+            min_pitch: 16
+        })
+    ));
+    assert!(matches!(
+        texture.update(Rect::new(1, 1, 2, 2), &[0; 15], 2 * 4),
+        Err(UpdateTextureError::PixelDataTooShort {
+            length: 15,
+            min_length: 16
+        })
+    ));
+
+    assert!(texture.update(None, &[0; 64], 4 * 4).is_ok());
+    assert!(texture
+        .update(Rect::new(1, 1, 2, 2), &[0; 16], 2 * 4)
+        .is_ok());
+}

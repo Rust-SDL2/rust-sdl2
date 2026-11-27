@@ -2516,6 +2516,8 @@ pub enum UpdateTextureError {
     YMustBeMultipleOfTwoForFormat(i32, PixelFormatEnum),
     WidthMustBeMultipleOfTwoForFormat(u32, PixelFormatEnum),
     HeightMustBeMultipleOfTwoForFormat(u32, PixelFormatEnum),
+    PitchTooSmall { pitch: usize, min_pitch: usize },
+    PixelDataTooShort { length: usize, min_length: usize },
     SdlError(String),
 }
 
@@ -2558,6 +2560,20 @@ impl fmt::Display for UpdateTextureError {
                     f,
                     "Height must be multiple of two for pixel format '{:?}' ({})",
                     format, value
+                )
+            }
+            PitchTooSmall { pitch, min_pitch } => {
+                write!(
+                    f,
+                    "Pitch is too small ({}, should be at least {})",
+                    pitch, min_pitch
+                )
+            }
+            PixelDataTooShort { length, min_length } => {
+                write!(
+                    f,
+                    "Pixel data is too short ({}, should be at least {})",
+                    length, min_length
                 )
             }
             SdlError(ref e) => write!(f, "SDL error: {}", e),
@@ -2761,7 +2777,12 @@ impl InternalTexture {
         // Check if the rectangle's position or size is odd, and if the pitch is odd.
         // This needs to be done in case the texture's pixel format is planar YUV.
         // See issue #334 for details.
-        let TextureQuery { format, .. } = self.query();
+        let TextureQuery {
+            format,
+            width,
+            height,
+            ..
+        } = self.query();
         match format {
             PixelFormatEnum::YV12
             | PixelFormatEnum::IYUV
@@ -2783,6 +2804,24 @@ impl InternalTexture {
                 }
             }
             _ => {}
+        }
+
+        // SDL_UpdateTexture reads `height` rows that are `pitch` bytes apart,
+        // so check `pixel_data` is long enough to avoid reading past its end.
+        let (width, height) = match rect {
+            Some(r) => (r.width(), r.height()),
+            None => (width, height),
+        };
+        let min_pitch = format.byte_size_per_pixel() * width as usize;
+        if pitch < min_pitch {
+            return Err(PitchTooSmall { pitch, min_pitch });
+        }
+        let min_length = format.byte_size_from_pitch_and_height(pitch, height as usize);
+        if pixel_data.len() < min_length {
+            return Err(PixelDataTooShort {
+                length: pixel_data.len(),
+                min_length,
+            });
         }
 
         let pitch = match validate_int(pitch as u32, "pitch") {
