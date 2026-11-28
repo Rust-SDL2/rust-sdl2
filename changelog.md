@@ -1,6 +1,10 @@
 In this file will be listed the changes, especially the breaking ones that one should be careful of
 when upgrading from a version of rust-sdl2 to another.
 
+### Next
+
+[Issue #814](https://github.com/Rust-SDL2/rust-sdl2/issues/814) **BREAKING CHANGE** Fix out-of-bounds read in `Texture::update` when `pixel_data` is too short for `pitch` and the rect height. Adds the `PitchTooSmall` and `PixelDataTooShort` variants to `UpdateTextureError`.
+
 ### v0.39.0
 
 [PR #1413](https://github.com/Rust-SDL2/rust-sdl2/pull/1413) Deprecate `From` implementation of `SwapInterval` that could panic, add `TryFrom`-like inherent function.
