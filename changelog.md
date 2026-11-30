@@ -5,6 +5,8 @@ when upgrading from a version of rust-sdl2 to another.
 
 [PR #1530](https://github.com/Rust-SDL2/rust-sdl2/pull/1530) Fix build with the `unsafe_textures` feature (regression in 0.39.0 from #1510).
 
+[PR #1530](https://github.com/Rust-SDL2/rust-sdl2/pull/1530) Fix doctests failing to find `SDL2.dll` with the `bundled` feature on Windows with Rust 1.100.
+
 ### v0.39.0
 
 [PR #1413](https://github.com/Rust-SDL2/rust-sdl2/pull/1413) Deprecate `From` implementation of `SwapInterval` that could panic, add `TryFrom`-like inherent function.

@@ -504,6 +504,8 @@ fn copy_dynamic_libraries(sdl2_compiled_path: &Path, target_os: &str) {
         let src_dll_path = sdl2_bin_path.join(sdl2_dll_name);
 
         copy_library_file(&src_dll_path, &target_path);
+        // Doctests run with only link search paths added to PATH.
+        println!("cargo:rustc-link-search={}", sdl2_bin_path.display());
     } else if target_os != "emscripten" {
         // Find all libraries build and copy them, symlinks included.
         let mut found = false;
