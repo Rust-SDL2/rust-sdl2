@@ -1,6 +1,10 @@
 In this file will be listed the changes, especially the breaking ones that one should be careful of
 when upgrading from a version of rust-sdl2 to another.
 
+### Unreleased
+
+[Commit 656b9fd](https://github.com/Rust-SDL2/rust-sdl2/commit/656b9fda941217cb228078905a3f393e7629c377) Fix `sdl2-sys` rebuilds when the pregenerated bindings are read-only.
+
 ### v0.39.0
 
 [PR #1413](https://github.com/Rust-SDL2/rust-sdl2/pull/1413) Deprecate `From` implementation of `SwapInterval` that could panic, add `TryFrom`-like inherent function.
