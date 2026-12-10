@@ -11,7 +11,16 @@
 #![allow(improper_ctypes)]
 #![no_std]
 
-include!(concat!(env!("OUT_DIR"), "/sdl_bindings.rs"));
+macro_rules! include_bindings {
+    ($file:literal) => {
+        #[cfg(feature = "bindgen")]
+        include!(concat!(env!("OUT_DIR"), "/", $file));
+        #[cfg(not(feature = "bindgen"))]
+        include!(concat!(env!("CARGO_MANIFEST_DIR"), "/", $file));
+    };
+}
+
+include_bindings!("sdl_bindings.rs");
 
 #[cfg(feature = "mixer")]
 pub mod mixer;
