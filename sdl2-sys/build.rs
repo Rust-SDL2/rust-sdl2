@@ -503,6 +503,9 @@ fn copy_dynamic_libraries(sdl2_compiled_path: &Path, target_os: &str) {
         let sdl2_bin_path = sdl2_compiled_path.join("bin");
         let src_dll_path = sdl2_bin_path.join(sdl2_dll_name);
 
+        // Cargo 1.100 no longer creates a shared deps directory. Add the DLL
+        // directory to the search paths Cargo puts on PATH for doctests.
+        println!("cargo:rustc-link-search=native={}", sdl2_bin_path.display());
         copy_library_file(&src_dll_path, &target_path);
     } else if target_os != "emscripten" {
         // Find all libraries build and copy them, symlinks included.
@@ -578,10 +581,7 @@ fn main() {
     }
 
     #[cfg(not(feature = "bindgen"))]
-    {
-        copy_pregenerated_bindings();
-        println!("cargo:include={}", sdl2_includes);
-    }
+    println!("cargo:include={}", sdl2_includes);
 
     link_sdl2(target_os);
 
@@ -592,65 +592,6 @@ fn main() {
     ))]
     {
         copy_dynamic_libraries(&sdl2_compiled_path, target_os);
-    }
-}
-
-#[cfg(not(feature = "bindgen"))]
-fn copy_pregenerated_bindings() {
-    let out_path = PathBuf::from(env::var("OUT_DIR").unwrap());
-    let crate_path = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
-    fs::copy(
-        crate_path.join("sdl_bindings.rs"),
-        out_path.join("sdl_bindings.rs"),
-    )
-    .expect("Couldn't find pregenerated bindings!");
-
-    if cfg!(feature = "image") {
-        fs::copy(
-            crate_path.join("sdl_image_bindings.rs"),
-            out_path.join("sdl_image_bindings.rs"),
-        )
-        .expect("Couldn't find pregenerated SDL_image bindings!");
-    }
-    if cfg!(feature = "ttf") {
-        fs::copy(
-            crate_path.join("sdl_ttf_bindings.rs"),
-            out_path.join("sdl_ttf_bindings.rs"),
-        )
-        .expect("Couldn't find pregenerated SDL_ttf bindings!");
-    }
-    if cfg!(feature = "mixer") {
-        fs::copy(
-            crate_path.join("sdl_mixer_bindings.rs"),
-            out_path.join("sdl_mixer_bindings.rs"),
-        )
-        .expect("Couldn't find pregenerated SDL_mixer bindings!");
-    }
-
-    if cfg!(feature = "gfx") {
-        fs::copy(
-            crate_path.join("sdl_gfx_framerate_bindings.rs"),
-            out_path.join("sdl_gfx_framerate_bindings.rs"),
-        )
-        .expect("Couldn't find pregenerated SDL_gfx framerate bindings!");
-
-        fs::copy(
-            crate_path.join("sdl_gfx_primitives_bindings.rs"),
-            out_path.join("sdl_gfx_primitives_bindings.rs"),
-        )
-        .expect("Couldn't find pregenerated SDL_gfx primitives bindings!");
-
-        fs::copy(
-            crate_path.join("sdl_gfx_imagefilter_bindings.rs"),
-            out_path.join("sdl_gfx_imagefilter_bindings.rs"),
-        )
-        .expect("Couldn't find pregenerated SDL_gfx imagefilter bindings!");
-
-        fs::copy(
-            crate_path.join("sdl_gfx_rotozoom_bindings.rs"),
-            out_path.join("sdl_gfx_rotozoom_bindings.rs"),
-        )
-        .expect("Couldn't find pregenerated SDL_gfx rotozoom bindings!");
     }
 }
 

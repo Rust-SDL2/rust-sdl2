@@ -1,1 +1,1 @@
-include!(concat!(env!("OUT_DIR"), "/sdl_mixer_bindings.rs"));
+include_bindings!("sdl_mixer_bindings.rs");

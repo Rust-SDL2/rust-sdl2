@@ -1,1 +1,1 @@
-include!(concat!(env!("OUT_DIR"), "/sdl_image_bindings.rs"));
+include_bindings!("sdl_image_bindings.rs");
