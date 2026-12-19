@@ -503,6 +503,9 @@ fn copy_dynamic_libraries(sdl2_compiled_path: &Path, target_os: &str) {
         let sdl2_bin_path = sdl2_compiled_path.join("bin");
         let src_dll_path = sdl2_bin_path.join(sdl2_dll_name);
 
+        // Cargo 1.100 no longer creates a shared deps directory. Add the DLL
+        // directory to the search paths Cargo puts on PATH for doctests.
+        println!("cargo:rustc-link-search=native={}", sdl2_bin_path.display());
         copy_library_file(&src_dll_path, &target_path);
     } else if target_os != "emscripten" {
         // Find all libraries build and copy them, symlinks included.
